@@ -11,27 +11,28 @@ function fmtDateTime(iso: string) {
 }
 
 function prettyAction(action: string) {
-  // Keep it simple + readable; backend can send enums like STATUS_CHANGED, TASK_ASSIGNED, etc.
   return action
     .replaceAll("_", " ")
     .toLowerCase()
     .replace(/(^\w|\s\w)/g, (m) => m.toUpperCase());
 }
 
-function badgeVariant(action: string) {
+/**
+ * Maps audit actions to Badge tone
+ * (must match Badge's Tone union)
+ */
+function badgeTone(action: string): any {
   const a = action.toUpperCase();
-  if (a.includes("STATUS")) return "default";
+
+  if (a.includes("STATUS")) return "primary";
   if (a.includes("ASSIGN")) return "success";
   if (a.includes("PRIORITY")) return "warning";
-  if (a.includes("DELETE")) return "destructive";
+  if (a.includes("DELETE")) return "danger";
+
   return "secondary";
 }
 
-export function AuditLogList({
-  items,
-}: {
-  items: AuditLog[];
-}) {
+export function AuditLogList({ items }: { items: AuditLog[] }) {
   return (
     <div className="space-y-3">
       {items.map((log) => (
@@ -53,19 +54,21 @@ export function AuditLogList({
 
               {log.meta && (
                 <div className="mt-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-700">
-                  <pre className="whitespace-pre-wrap break-words">
+                  <pre className="whitespace-pre-wrap break-normal">
                     {JSON.stringify(log.meta, null, 2)}
                   </pre>
                 </div>
               )}
             </div>
 
-            <Badge variant={badgeVariant(log.action)}>{fmtDateTime(log.createdAt)}</Badge>
+            <Badge tone={badgeTone(log.action)}>
+              {fmtDateTime(log.createdAt)}
+            </Badge>
           </div>
 
           <div className="mt-3 flex flex-wrap gap-2">
-            <Badge variant="outline">#{log.id.slice(0, 8)}</Badge>
-            <Badge variant="outline">{log.action}</Badge>
+            <Badge>#{log.id.slice(0, 8)}</Badge>
+            <Badge>{log.action}</Badge>
           </div>
         </div>
       ))}

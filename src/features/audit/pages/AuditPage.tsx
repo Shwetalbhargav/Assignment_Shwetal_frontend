@@ -28,15 +28,14 @@ export default function AuditPage() {
       {isError && (
         <ErrorState
           title="Couldn’t load audit logs"
-          message={(error as Error)?.message ?? "Something went wrong."}
-          onRetry={() => refetch()}
+          description={(error as Error)?.message ?? "Something went wrong."}
         />
       )}
 
       {!isLoading && !isError && (data?.length ?? 0) === 0 && (
         <EmptyState
           title="No audit logs yet"
-          message={taskId ? "No activity recorded for this task." : "Nothing recorded yet."}
+          description={taskId ? "No activity recorded for this task." : "Nothing recorded yet."}
         />
       )}
 
